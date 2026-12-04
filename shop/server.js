@@ -1,6 +1,7 @@
 const http = require('node:http');
 const sessions = require('./sessions');
 const orders = require('./orders');
+const email = require('./email');
 
 function readJson(req) {
   return new Promise((resolve) => {
@@ -41,7 +42,8 @@ const routes = {
     const customerId = session.customer ? session.customer.id : null;
     const order = orders.place({ customerId, items: session.cart });
     session.cart = [];
-    send(res, 201, { order: order.id });
+    const message = email.confirmation(order, session.customer);
+    send(res, 201, { order: order.id, emailed: Boolean(message) });
   },
 };
 
