@@ -1,0 +1,195 @@
+# =====================================================================================================================
+# desks.toml: the guardrails for this example, in one file
+# =====================================================================================================================
+#
+# This file makes one desk, `investigate`: a private workspace on your server where an AI agent reads your code.
+#
+#   - Change the emails below to yours. The other settings work as they are.
+#   - The desk starts with a small demo shop. Fork this repository and put your fork's address in `url` below, so
+#     you can break the shop yourself in Step 3.
+#   - Then run:  ekka desk create -f desks.toml --all
+#   - EKKA shows you everything it will create and waits for you to type `yes`.
+#
+# This file never holds a key. Keys are typed once, at a hidden prompt, and kept in a vault on your server.
+# Anything shaped like a key is refused, even inside a comment.
+#
+# Every setting: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/SERVER.md#7-write-the-desk-file
+
+
+# =====================================================================================================================
+# Format and name
+# =====================================================================================================================
+#
+#   - schema:  the format version of this file, so EKKA knows which settings to expect. Required: "ekka.desk/v2".
+#   - project: a name for this group of desks. Required: 1 to 41 lowercase letters, digits and hyphens, starting
+#              with a letter.
+
+schema = "ekka.desk/v2"
+project = "acme"
+
+
+# =====================================================================================================================
+# Image: the software every desk starts from
+# =====================================================================================================================
+#
+# `ekka:desk` is EKKA's standard desk image: Claude Code, Git and GitHub tools, and nothing more.
+# EKKA checks it against EKKA's own signature (`ekka:publisher`).
+#
+# Need more on your desks, such as a compiler or your project's tools? Build your own image:
+#   - Start from EKKA's recipe: https://github.com/ekka-labs/ekka-agent-desks/tree/main/desk/image
+#   - Put your image on the server.
+#   - Name it here by its exact digest, and the address of the build workflow that signed it:
+#       ref = "<your-image>@sha256:<digest>"
+#       signed_by = "https://<the workflow that built it>"
+#
+# A single desk can use its own image, with an [image] table of its own under that desk.
+
+[image]
+ref = "ekka:desk"
+signed_by = "ekka:publisher"
+
+
+# =====================================================================================================================
+# Policy: what every program on the desk may read, write and reach
+# =====================================================================================================================
+#
+# OpenShell enforces it. `ekka:baseline` is EKKA's standard policy. Read it in full:
+# https://github.com/ekka-labs/ekka-agent-desks/blob/main/desk/policy.json
+#
+#   - Files:   system folders are read-only. Programs write only to the work folder, /tmp and /dev/shm.
+#   - User:    every program runs as a normal user, never as root.
+#   - Network: on its own, the policy lets only Git reach github.com, to clone and fetch. Each connection below adds
+#              its own destinations, for example api.anthropic.com for the AI model.
+#   - Linux Landlock is required, so these limits hold for every program on the desk.
+#
+# After the desk is made, an owner or administrator can read and change its policy, for example:
+#   ekka desk policy show investigate
+#   ekka desk allow investigate --program /usr/bin/curl --host api.example.com --read-only
+#   ekka desk deny investigate --program /usr/bin/curl --host api.example.com
+# A change never happens while a job runs, and work on the desk waits until the new policy is approved.
+#
+# In this release, leave the read and write lists below empty. Change access with the commands above.
+# More: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/HOW-IT-WORKS.md#what-a-desk-can-reach
+
+[policy]
+base = "ekka:baseline"
+read = []
+write = []
+
+
+# =====================================================================================================================
+# Resources: how much of your server each desk may use
+# =====================================================================================================================
+#
+#   - cpus:         1 to 256.
+#   - memory_mib:   memory in MiB, 256 to 4194304.
+#   - max_sessions: how many jobs a desk runs at once, 1 to 32.
+#
+# A single desk can set its own, with a [resources] table under that desk.
+
+[resources]
+cpus = 2
+memory_mib = 4096
+max_sessions = 1
+
+
+# =====================================================================================================================
+# Grant: which agents may run jobs on these desks
+# =====================================================================================================================
+#
+#   - scope:      "this-desk" limits the permission to the desks this file makes.
+#   - job_agents: the agents allowed to run jobs here. It must include "desks", the agent the server install makes.
+
+[grant]
+scope = "this-desk"
+job_agents = ["desks"]
+
+
+# =====================================================================================================================
+# Connections: the services a desk may reach
+# =====================================================================================================================
+#
+# Each connection uses a rule that says which programs may use its key, which hosts they may reach, and what they
+# may do there. The agent uses each key without ever seeing it: the gateway on your server adds the key only to
+# requests the rule allows.
+#
+#   - profile:     "ekka:<name>" for a rule EKKA ships: claude-code, codex, github, bitbucket (both read only) and
+#                  npm-registries (the public npm registry, read only). Or "repo:rules/<name>.yaml" for your own.
+#   - credentials: where the key is kept, "vault:services/<name>". Use {} for a connection that takes no key.
+#   - missing:     what EKKA does if the vault has no key for this connection yet, when you create the desk.
+#                  "prompt" means: ask the person at the keyboard to type the key (hidden as they type), then
+#                  save it in the vault. It is not an AI prompt.
+#                  Leave it out and the create stops instead, naming the missing key. Do that when keys are always
+#                  set in advance (ekka desk key set) or nobody is at the keyboard to type one.
+#                  This example asks, because on a new server the vault starts empty.
+#
+# The vault: where your keys live.
+#   - "vault:services/anthropic" is only the name of a key. The key itself is never in this file.
+#   - You type each key once, at a hidden prompt. It never appears on a command line or on screen.
+#   - The vault is the Enclave's, on your server, encrypted at rest. Even its file names reveal nothing about
+#     what it holds. Its folder (/var/lib/ekka-desk-host/enclave) is readable by root and the `ekka` service only.
+#   - On Linux, the vault's unlock key is a permission-protected file, so turn on full-disk encryption as well.
+#   - Keys go in and stay in. EKKA's commands show key names, never values, and the key never reaches EKKA's cloud.
+#   - The agent never sees a key. The desk holds a placeholder, and the gateway adds the real key to each allowed
+#     request on the way out.
+#   - To replace a key, an owner or administrator runs:  ekka desk key set services/<name>
+#   More: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/SECURITY.md#credentials-and-network-access
+#
+# Name each connection after its rule. A desk may use only one connection per Git host.
+#
+# Example: your own rule that lets a desk push a branch and open a pull request.
+#   [providers.github-push]
+#   profile = "repo:rules/github-push.yaml"
+#   credentials = { api_token = "vault:services/github-push" }
+#   missing = "prompt"
+# The rule file to start from: https://github.com/ekka-labs/ekka-agent-desks/tree/main/examples/desks-repo/rules
+
+# The AI model, Claude Code.
+[providers.claude-code]
+profile = "ekka:claude-code"
+credentials = { api_key = "vault:services/anthropic" }
+missing = "prompt"
+
+# GitHub, read only: the desk can download your code and can never send changes.
+# For a private repository, give it a GitHub token with read access when it asks.
+[providers.github]
+profile = "ekka:github"
+credentials = { api_token = "vault:services/github" }
+missing = "prompt"
+
+
+# =====================================================================================================================
+# Desks: each desk is a private workspace with its own people, connections and code
+# =====================================================================================================================
+#
+#   - [desks.<name>]: the desk's name, 1 to 41 lowercase letters, digits and hyphens, starting with a letter.
+#   - creators:  who set the desk up. Recorded for your records.
+#   - users:     who may use the desk, by their EKKA sign-in emails. Each person signs in as themselves.
+#                Keeping the list in this file is for convenience and source control: one place to read who
+#                has access, and your Git history shows who changed it and when. It is not the only way: newer
+#                EKKA versions can also add and remove people with a command (see: ekka desk access --help).
+#                To change it here, add or remove an email and run the create command again. It changes only
+#                what differs, with no restart.
+#   - providers: the connections this desk may use, by the names defined above.
+#   - repos:     the repositories copied onto the desk when it is created. Each one has a name, an HTTPS url,
+#                a branch, and the connection used to read it.
+#
+# This file makes one desk. Add more, one per role. For example, a `developer` desk that may open pull requests,
+# next to this read-only one: https://github.com/ekka-labs/ekka-agent-desks/blob/main/examples/desks-repo/team.toml
+# (That example names its file team.toml. The name is yours to choose: ekka desk create -f takes any file.)
+
+[desks.investigate]
+creators = ["admin@acme.com"]
+users = ["oncall@acme.com", "lead@acme.com"]
+providers = ["claude-code", "github"]
+
+# The demo shop: a small checkout service on the `live` branch of this repository. The branch stands for the code
+# you have deployed. Use your fork's address, so you can push your own change to it in Step 3.
+# To use your own code instead, change url and branch. For a private repository, the github connection asks for
+# a token.
+# Add more [[desks.investigate.repos]] blocks to give the desk several repositories.
+[[desks.investigate.repos]]
+name = "shop"
+url = "https://github.com/ekka-labs/ekka-openshell-example.git"
+branch = "live"
+provider = "github"
