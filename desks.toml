@@ -13,7 +13,7 @@
 # This file never holds a key. Keys are typed once, at a hidden prompt, and kept in a vault on your server.
 # Anything shaped like a key is refused, even inside a comment.
 #
-# Every setting: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/SERVER.md#7-write-the-desk-file
+# Every setting: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/SERVER.md (section 7, Write the desk file)
 
 
 # =====================================================================================================================
@@ -69,7 +69,7 @@ signed_by = "ekka:publisher"
 # A change never happens while a job runs, and work on the desk waits until the new policy is approved.
 #
 # In this release, leave the read and write lists below empty. Change access with the commands above.
-# More: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/HOW-IT-WORKS.md#what-a-desk-can-reach
+# More: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/HOW-IT-WORKS.md (What a desk can reach)
 
 [policy]
 base = "ekka:baseline"
@@ -133,7 +133,7 @@ job_agents = ["desks"]
 #   - The agent never sees a key. The desk holds a placeholder, and the gateway adds the real key to each allowed
 #     request on the way out.
 #   - To replace a key, an owner or administrator runs:  ekka desk key set services/<name>
-#   More: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/SECURITY.md#credentials-and-network-access
+#   More: https://github.com/ekka-labs/ekka-agent-desks/blob/main/docs/SECURITY.md (Credentials and network access)
 #
 # Name each connection after its rule. A desk may use only one connection per Git host.
 #

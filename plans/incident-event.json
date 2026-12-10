@@ -1,0 +1,1 @@
+{"event_type":"monitoring.incidentOpened","contract_version":1,"providers":{"newrelic":{"subject":"^[A-Za-z0-9-]{1,64}$"}}}

@@ -12,7 +12,7 @@ back. In commands and files it is called a `plan`. Create as many workflows as y
 |---|---|
 | [`incident.json`](incident.json) | The incident workflow from Step 3. An alert, a person or a schedule starts it, and the agent looks for the likely cause. |
 | [`incident-prompt.txt`](incident-prompt.txt) | The instructions the incident workflow gives the agent. |
-| [`critical-issues.json`](critical-issues.json) | The New Relic filter from Step 3: send only critical issues. |
+| [`incident-event.json`](incident-event.json) | The incident alert from Step 3: its name, and the shape of a New Relic incident ID. |
 | [`question.json`](question.json) | The question workflow: a person asks the agent on any desk they may use a question. |
 | [`desk-question.txt`](desk-question.txt) | The instructions the question workflow gives the agent. |
 | [`question.md`](question.md) | Every setting in a workflow, explained, using these two files. Read this to write your own. |
@@ -40,7 +40,7 @@ For the question workflow, the same commands with `example.desk-question`, `plan
 `plans/question.json` and `ekka.example.desk.question.v1`.
 
 - `validate` checks the file and creates nothing. `create` adds the workflow and prints its full name and version.
-  Use exactly what it prints in `publish`, `approve`, and in Step 3's `subscribe` and `schedule`.
+  Use exactly what it prints in `publish`, `approve`, and in Step 3's `events register` and `schedule`.
 - If your organization already has this prompt or workflow, EKKA gives the new one a later version. Use the version it
   prints, and if the prompt's version is not `1`, put that number in the workflow file's `"version"` first.
 - `validate` and `create` may suggest an `ekka gate grant add` command. You can skip it: the desk file's grant
