@@ -123,20 +123,22 @@ opens findings, not a blank screen, and decides what to change.
 
 ### Set up once
 
-Your administrator does this one time. After that, every critical alert starts the workflow by itself.
+Your administrator does this one time. After that, every alert New Relic sends starts the workflow by itself.
 
 1. **[Add the workflow](plans/README.md#add-a-workflow-to-your-organization-an-administrator-once)** to your
    organization, and assign the people who may run it.
-2. **Connect New Relic to EKKA,** so your alerts reach EKKA. The connection's key is made on your server and is
-   never shown.
-3. **Link the alert to the workflow,** so each alert starts one investigation.
-4. **Turn it on** for critical issues only.
+2. **Register your incident alert,** and link it to the workflow, so each alert starts one investigation. EKKA
+   prints the alert's full name, for example `acme.monitoring.incidentOpened`. Use it below.
+3. **Give New Relic its own address.** EKKA writes the address's key to a file only you can read. In New Relic, add a
+   webhook with that address and key, and send it your critical incidents.
+4. **Turn it on.**
 
 ```sh
-ekka webhook add newrelic-prod --provider newrelic --type ekka.monitoring.incidentOpened
-ekka events subscribe ekka.monitoring.incidentOpened \
+ekka events register monitoring.incidentOpened --contract plans/incident-event.json \
   --starts ekka.example.incident.investigate.v1@1.0.0
-ekka webhook enable newrelic-prod --issues-filter plans/critical-issues.json
+ekka webhook add newrelic --provider newrelic --type acme.monitoring.incidentOpened \
+  --show-key --key-file newrelic.key
+ekka webhook enable newrelic
 ```
 
 ### Try it now
@@ -153,7 +155,7 @@ For this test, you play both your team and New Relic.
 
 ```sh
 # Step 2: send the alert for incident INC-1042. It prints the event's ID.
-ekka events send newrelic-prod --type ekka.monitoring.incidentOpened --subject INC-1042 --severity high
+ekka events send newrelic --type acme.monitoring.incidentOpened --subject INC-1042
 
 # Step 3: confirm the workflow started. It prints the run's ID.
 ekka events show <event-id>

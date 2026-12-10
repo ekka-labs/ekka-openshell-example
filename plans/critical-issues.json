@@ -1,9 +1,0 @@
-[
-  {
-    "attribute": "priority",
-    "operator": "EQUAL",
-    "values": [
-      "CRITICAL"
-    ]
-  }
-]
